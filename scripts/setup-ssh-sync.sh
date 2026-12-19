@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+INSTALL_VERSION="1.2.0"
 GITHUB_USER="kingsiddhu"
 SYNC_INTERVAL=15
 
@@ -8,18 +9,86 @@ TARGET_USER="${SUDO_USER:-$(id -un)}"
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 
 SSH_DIR="$TARGET_HOME/.ssh"
+VERSION_FILE="$SSH_DIR/.github-sync-version"
 SCRIPT_DIR="$TARGET_HOME/.local/bin"
 SYNC_SCRIPT="$SCRIPT_DIR/sync-ssh-keys"
 CONFIG="/etc/ssh/sshd_config.d/00-github-keys.conf"
 
-if [[ "$TARGET_USER" == "root" ]]; then
-    echo "Run this script as your regular user using sudo."
+#if [[ "$TARGET_USER" == "root" ]]; then
+#    echo "Run this script as your regular user using sudo."
+#    exit 1
+#fi
+
+if [[ "$EUID" -ne 0 ]]; then
+    echo "Please run this script with sudo."
+    exit 1
+fi
+# Detect installed services
+if command -v apt-get >/dev/null; then
+    CRON_SERVICE="cron"
+    SSH_SERVICE="ssh"
+elif command -v pacman >/dev/null; then
+    CRON_SERVICE="cronie"
+    SSH_SERVICE="sshd"
+elif command -v dnf >/dev/null; then
+    CRON_SERVICE="crond"
+    SSH_SERVICE="sshd"
+else
+    echo "Unsupported distribution."
     exit 1
 fi
 
-if [[ "$EUID" -ne 0 ]]; then
-    exec sudo bash "$0" "$@"
+SSHD="$(command -v sshd || true)"
+SSHD="${SSHD:-/usr/sbin/sshd}"
+
+EXPECTED_CRON="*/$SYNC_INTERVAL * * * * \"$SYNC_SCRIPT\" >> \"$SSH_DIR/github-sync.log\" 2>&1 # github-ssh-sync"
+
+installation_healthy() {
+    [[ -x "$SYNC_SCRIPT" ]] || return 1
+    [[ -f "$CONFIG" ]] || return 1
+    [[ -f "$SSH_DIR/github_keys" ]] || return 1
+    [[ -f "$VERSION_FILE" ]] || return 1
+    [[ -x "$SSHD" ]] || return 1
+
+    [[ "$(cat "$VERSION_FILE")" == "$INSTALL_VERSION" ]] \
+        || return 1
+
+    systemctl is-active --quiet "$CRON_SERVICE" \
+        || return 1
+
+    systemctl is-enabled --quiet "$CRON_SERVICE" \
+        || return 1
+
+    systemctl is-active --quiet "$SSH_SERVICE" \
+        || return 1
+
+    "$SSHD" -t || return 1
+
+    "$SSHD" -T \
+        -C "user=$TARGET_USER,host=localhost,addr=127.0.0.1" \
+        | grep -i 'authorizedkeysfile.*\.ssh/github_keys' \
+        >/dev/null || return 1
+
+    crontab -u "$TARGET_USER" -l 2>/dev/null \
+        | grep -Fx "$EXPECTED_CRON" \
+        >/dev/null || return 1
+
+    return 0
+}
+
+
+if [[ "${1:-}" != "--force" ]]; then
+    if installation_healthy; then
+        echo "SSH key synchronization is already installed."
+        echo "Version: $INSTALL_VERSION"
+        echo "User: $TARGET_USER"
+        echo "All health checks passed."
+        echo "No changes made."
+        exit 0
+    fi
 fi
+
+echo "Installing, repairing or upgrading SSH synchronization..."
 
 # Install dependencies
 echo "[1/6] Installing dependencies..."
@@ -112,11 +181,24 @@ EOF
 SSHD="$(command -v sshd || true)"
 SSHD="${SSHD:-/usr/sbin/sshd}"
 
-if ! "$SSHD" -t || ! "$SSHD" -T \
-    -C "user=$TARGET_USER,host=localhost,addr=127.0.0.1" \
-    | grep -q 'authorizedkeysfile.*\.ssh/github_keys'; then
+VALIDATION_ERROR=""
 
-    echo "SSH configuration validation failed. Restoring."
+if ! VALIDATION_OUTPUT=$("$SSHD" -t 2>&1); then
+    VALIDATION_ERROR="SSH syntax validation failed: $VALIDATION_OUTPUT"
+
+elif ! EFFECTIVE_CONFIG=$("$SSHD" -T \
+    -C "user=$TARGET_USER,host=localhost,addr=127.0.0.1" 2>&1); then
+    VALIDATION_ERROR="Cannot read effective SSH configuration: $EFFECTIVE_CONFIG"
+
+elif ! grep -Ei '^authorizedkeysfile[[:space:]].*\.ssh/github_keys([[:space:]]|$)' \
+    <<< "$EFFECTIVE_CONFIG" >/dev/null; then
+    VALIDATION_ERROR="GitHub key file is not active."
+    echo "$EFFECTIVE_CONFIG" | grep -i authorizedkeysfile
+fi
+
+if [[ -n "$VALIDATION_ERROR" ]]; then
+    echo "$VALIDATION_ERROR"
+    echo "Restoring previous SSH configuration..."
 
     if [[ "$HAD_CONFIG" -eq 1 ]]; then
         cp -p "$BACKUP" "$CONFIG"
@@ -140,6 +222,34 @@ if ! systemctl reload "$SSH_SERVICE"; then
     exit 1
 fi
 
+VALIDATION_ERROR=""
+
+if ! VALIDATION_OUTPUT=$("$SSHD" -t 2>&1); then
+    VALIDATION_ERROR="SSH syntax validation failed: $VALIDATION_OUTPUT"
+
+elif ! EFFECTIVE_CONFIG=$("$SSHD" -T \
+    -C "user=$TARGET_USER,host=localhost,addr=127.0.0.1" 2>&1); then
+    VALIDATION_ERROR="Cannot read effective SSH configuration: $EFFECTIVE_CONFIG"
+
+elif ! grep -Ei '^authorizedkeysfile[[:space:]].*\.ssh/github_keys([[:space:]]|$)' \
+    <<< "$EFFECTIVE_CONFIG" >/dev/null; then
+    VALIDATION_ERROR="GitHub key file is not active."
+    echo "$EFFECTIVE_CONFIG" | grep -i authorizedkeysfile
+fi
+
+if [[ -n "$VALIDATION_ERROR" ]]; then
+    echo "$VALIDATION_ERROR"
+    echo "Restoring previous SSH configuration..."
+
+    if [[ "$HAD_CONFIG" -eq 1 ]]; then
+        cp -p "$BACKUP" "$CONFIG"
+    else
+        rm -f "$CONFIG"
+    fi
+
+    rm -f "$BACKUP"
+    exit 1
+fi
 rm -f "$BACKUP"
 
 # Configure cron
@@ -164,3 +274,10 @@ echo " Interval:   $SYNC_INTERVAL minutes"
 echo " Key file:   $SSH_DIR/github_keys"
 echo " Log file:   $SSH_DIR/github-sync.log"
 echo "========================================"
+
+
+printf '%s\n' "$INSTALL_VERSION" > "$VERSION_FILE"
+chown "$TARGET_USER:$(id -gn "$TARGET_USER")" "$VERSION_FILE"
+chmod 600 "$VERSION_FILE"
+
+
