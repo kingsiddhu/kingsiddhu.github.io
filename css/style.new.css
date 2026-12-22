@@ -620,3 +620,8 @@ footer .link { width: 44px; height: 44px; flex-shrink: 0; }
   footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   footer .col1 { grid-column: 1 / -1; }
 }
+
+/* Reserve the tallest introduction at the current width and font. */
+.typing-reserve { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.typing-reserve > span { grid-area: 1 / 1; }
+.typing-reserve > span[aria-hidden="true"] { visibility: hidden; }

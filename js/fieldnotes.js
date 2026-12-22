@@ -28,6 +28,52 @@
   let is3D = false;
   let instructionsShown = false;
   let switching = false;
+  const note = document.getElementById('flock-mode-note');
+  const downloadNote = note.textContent;
+  let loadTimer;
+  let loadingFrame;
+  let downloaded = 0;
+  function stopLoadingWatch() {
+    clearTimeout(loadTimer);
+    loadingFrame = null;
+  }
+  function watchLoading() {
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      note.textContent = '3D is taking a while. Keep waiting or switch back to 2D.';
+    }, 30000);
+  }
+  function loadFailed() {
+    stopLoadingWatch();
+    note.setAttribute('role', 'alert');
+    note.textContent = '3D could not load. Back in 2D. You can retry the 38 MB download.';
+    if (threeD.contains(document.activeElement)) modeToggle.focus({ preventScroll: true });
+    threeD.replaceChildren();
+    threeD.hidden = true;
+    is3D = false;
+    twoD.hidden = false;
+    modeToggle.textContent = 'Switch to 3D';
+    modeToggle.setAttribute('aria-pressed', 'false');
+    resize();
+    sync();
+  }
+  window.addEventListener('message', event => {
+    if (!loadingFrame || event.origin !== location.origin ||
+        event.source !== loadingFrame.contentWindow || event.data?.source !== 'boids-loader') return;
+    const { type, current, total } = event.data;
+    if (type === 'progress' && total > 0 && current > downloaded) {
+      downloaded = current;
+      watchLoading();
+      const percent = Math.min(100, Math.floor(current * 100 / total));
+      const message = percent === 100 ? 'Download complete. Starting 3D…' : `Loading 3D · ${percent}% of about 38 MB`;
+      if (note.textContent !== message) note.textContent = message;
+    } else if (type === 'ready') {
+      stopLoadingWatch();
+      note.textContent = '3D is running. Switch back to 2D to unload it.';
+    } else if (type === 'error') {
+      loadFailed();
+    }
+  });
   async function fadePanel(panel, entering) {
     if (motion.matches) return;
     const animation = panel.animate(
@@ -121,6 +167,14 @@
       iframe.title = '3D Boids flocking simulation';
       iframe.src = 'Boids/Boids.html';
       iframe.allow = 'autoplay; fullscreen';
+      note.textContent = 'Loading 3D · 0% of about 38 MB';
+      note.removeAttribute('role');
+      downloaded = 0;
+      loadingFrame = iframe;
+      iframe.addEventListener('error', () => {
+        if (iframe === loadingFrame) loadFailed();
+      });
+      watchLoading();
       threeD.appendChild(iframe);
       const helpButton = document.createElement('button');
       helpButton.type = 'button';
@@ -153,7 +207,7 @@
           overlay.remove();
           iframe.inert = false;
           helpButton.setAttribute('aria-expanded', 'false');
-          helpButton.focus();
+          helpButton.focus({ preventScroll: true });
         };
         const dismissButton = overlay.querySelector('button');
         dismissButton.addEventListener('click', dismiss);
@@ -161,7 +215,7 @@
           if (event.key === 'Escape') dismiss();
         });
         threeD.appendChild(overlay);
-        dismissButton.focus();
+        dismissButton.focus({ preventScroll: true });
       }
       helpButton.addEventListener('click', showInstructions);
       if (!instructionsShown) {
@@ -170,6 +224,9 @@
       }
     } else {
       // Removing the frame tears down its engine and stops its animation/audio.
+      stopLoadingWatch();
+      note.removeAttribute('role');
+      note.textContent = downloadNote;
       threeD.replaceChildren();
       resize();
     }

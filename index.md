@@ -1,8 +1,14 @@
 # Siddharth Katabathula
 
-> I build interactive systems across game development, AI, and cybersecurity.
+> Computer science student at the University of Cincinnati building AI tools, backend services, and interactive systems.
 
 Canonical portfolio: https://siddharthk.is-a.dev/
+
+## Experience
+
+- **IT & Industrial Technology Intern, Qatar Aluminium Extrusion Co.** (July 2026): Supported IT operations and gained exposure to networking, firewall security, email filtering, and SAP ERP configuration.
+- **Web Development & Cloud Hosting Intern, Kreative Hunks** (April–June 2025): Deployed and maintained websites and worked on frontend performance.
+- **E-Commerce Development Intern, Kreative Hunks** (June–August 2024): Worked on SEO and website analytics.
 
 ## Projects
 

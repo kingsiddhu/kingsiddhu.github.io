@@ -130,13 +130,16 @@ body {
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Boids","experimentalVK":false,"fileSizes":{"Boids.pck":94104,"Boids.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
+
 
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 
+	function report(type, details = {}) {
+		if (window.parent !== window) window.parent.postMessage({ source: 'boids-loader', type, ...details }, window.location.origin);
+	}
 	let initializing = true;
 	let statusMode = '';
 
@@ -167,6 +170,8 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	function displayFailureNotice(err) {
+		if (!initializing) return;
+		report('error');
 		console.error(err);
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
@@ -179,6 +184,15 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
+	// Some engine downloads reject outside the startGame promise.
+	window.addEventListener('unhandledrejection', event => {
+		if (initializing) displayFailureNotice(event.reason);
+	});
+	if (typeof Engine === 'undefined') {
+		displayFailureNotice('Could not download the Godot engine.');
+		return;
+	}
+	const engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
@@ -218,6 +232,7 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
+				report('progress', { current, total });
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
@@ -227,6 +242,7 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
+			report('ready');
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}

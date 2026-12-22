@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const origin = 'https://siddharthk.is-a.dev';
 const person = 'Siddharth Katabathula';
 const pages = [
-  ['index.html', '/', `${person} | Games, AI & Systems`, 'Siddharth Katabathula builds games, AI agents, cybersecurity projects, and self-hosted systems. Explore projects, source code, and CTF write-ups.', 'ProfilePage'],
+  ['index.html', '/', `${person} | Software, AI & Backend`, 'Computer science student building AI agents, backend services, and self-hosted systems. Explore Siddharth Katabathula’s projects, experience, and code.', 'ProfilePage'],
   ['pages/blogs/new-posts.html', '/pages/blogs/new-posts.html', `Blog posts | ${person}`, 'CTF write-ups, hackathon projects, and early web experiments by Siddharth Katabathula.', 'CollectionPage'],
   ['pages/blogs/bearcat-ctf-2026.html', '/pages/blogs/bearcat-ctf-2026.html', `BearcatCTF 2026 write-ups | ${person}`, 'BearcatCTF 2026 write-up index: 35 challenges solved across crypto, forensics, reverse engineering, web, misc, and OSINT.', 'BlogPosting'],
   ['pages/blogs/ohio-ctf-2026.html', '/pages/blogs/ohio-ctf-2026.html', `OhioCTF: 20th place at Capture Ohio 2026 | ${person}`, 'Siddharth Katabathula reflects on a 20th-place team finish at Capture Ohio 2026 and the competition’s cybersecurity challenges.', 'BlogPosting'],

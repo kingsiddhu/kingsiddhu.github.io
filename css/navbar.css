@@ -25,7 +25,8 @@
   transition: color .2s ease, background-color .2s ease;
 }
 #navbar .nav-brand {
-  padding-left: 0;
+  padding: 0 12px 0 0;
+  font-family: 'Playfair Display', serif;
   font-size: 21px;
   font-weight: 600;
   letter-spacing: -.03em;

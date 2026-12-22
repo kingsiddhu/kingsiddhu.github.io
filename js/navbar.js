@@ -9,12 +9,14 @@
   const labPanel = lab.querySelector('.nav-lab-panel');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let closeTimer;
+  let hoverOpened = false;
 
   function closeLab() {
     clearTimeout(closeTimer);
     lab.classList.remove('nav-lab-closing');
     labPanel.inert = false;
     lab.open = false;
+    hoverOpened = false;
   }
 
   function animateLabClose() {
@@ -42,6 +44,11 @@
   setOpen(false);
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   labTrigger.addEventListener('click', event => {
+    if (!mobile.matches && hoverOpened && event.detail > 0 && lab.open) {
+      event.preventDefault();
+      hoverOpened = false;
+      return;
+    }
     if (!mobile.matches) return;
     if (lab.classList.contains('nav-lab-closing')) {
       event.preventDefault();
@@ -58,6 +65,7 @@
       clearTimeout(closeTimer);
       lab.classList.remove('nav-lab-closing');
       labPanel.inert = false;
+      if (!lab.open) hoverOpened = true;
       lab.open = true;
     }
   });

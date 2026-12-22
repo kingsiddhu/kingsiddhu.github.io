@@ -3,6 +3,7 @@
 .field-section * { box-sizing: border-box; }
 .field-section .eyebrow { font: 12px/1.8 Consolas, monospace; letter-spacing: .15em; color: var(--signal); margin: 0 0 18px; }
 .field-section h2, .section-title { font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1.08; letter-spacing: -.045em; margin: 0 0 24px; font-weight: 600; }
+#prof .title-wrapper { font-size: clamp(2rem, 4.5vw, 4rem); }
 .section-title { color: #e9e7e1; text-align: left; }
 .field-section h3 { margin: 0 0 12px; font-size: 1.6rem; line-height: 1.25; letter-spacing: -.025em; }
 .field-section p { line-height: 1.75; }
@@ -41,8 +42,8 @@
 .flock-help:hover { background: #343027; }
 .flock-help:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 #flock { display: block; width: 100%; height: 360px; touch-action: pan-y; }
-.stage-label, .stage-hint { position: absolute; pointer-events: none; font: 10px/1.5 Consolas, monospace; color: #b6c3b6; left: 20px; }
-.stage-label { top: 18px; letter-spacing: .1em; }.stage-hint { bottom: 16px; }
+.stage-hint { position: absolute; pointer-events: none; font: 10px/1.5 Consolas, monospace; color: #b6c3b6; left: 20px; }
+.stage-hint { bottom: 16px; }
 .lab-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 20px 0; }
 .lab-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-right: auto; font-size: 13px; }
 .lab-controls input { accent-color: #c9a96e; width: 130px; }.lab-controls output { min-width: 4ch; font-family: Consolas, monospace; }
@@ -66,8 +67,7 @@
 #playground .rule-strip { margin: 0 28px; padding: 20px 0 24px; border-color: var(--border); }
 #playground .rule-strip p { margin: 0; font-size: 12px; }
 #playground .rule-strip b { margin-bottom: 6px; color: var(--signal); font: 11px/1.6 Consolas, monospace; }
-#playground .stage-label, #playground .stage-hint { left: 28px; color: #aaa69d; }
-#playground .stage-label { color: var(--signal); }
+#playground .stage-hint { left: 28px; color: #aaa69d; }
 #playground .flock-help { top: 18px; right: 20px; background: #161618; }
 #playground .flock-instructions { background: rgb(14 14 15 / 92%); }
 #playground .flock-instructions-card { padding: 28px; border: 1px solid #45413a; border-radius: 12px; background: var(--surface); box-shadow: 0 16px 48px rgb(0 0 0 / 25%); }
@@ -83,7 +83,7 @@
   #playground .lab-controls label { flex-basis: 100%; }
   #playground .rule-strip { margin: 0 18px; padding: 16px 0; }
   #playground .rule-strip p { margin: 6px 0; }
-  #playground .stage-label, #playground .stage-hint { left: 18px; }
+  #playground .stage-hint { left: 18px; }
   #playground .flock-instructions-card { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { #playground button { transition: none; } }
@@ -107,3 +107,30 @@
 .contact-note { background: #c9a96e; color: #171711; }.contact-note .eyebrow { color: #49402c; }.contact-note a { display: inline-block; border-bottom: 1px solid #66583b; padding-bottom: 8px; overflow-wrap: anywhere; }.contact-note a span { margin-left: 20px; }
 @media(max-width: 850px) { .event-row { grid-template-columns: 110px minmax(0,1fr); gap: 20px; }.event-action { display: none; }.homelab-layout { gap: 25px; }.creative-grid { grid-template-columns: 1fr; }.creative-grid a, .creative-grid a:first-child { padding: 24px 0; }.creative-grid a + a { border-left: 0; }.creative-symbol { float: right; font-size: 44px; margin: 0 0 15px 20px; } }
 @media(max-width: 600px) { #navbar { flex-wrap: wrap; } #navbar a { flex: 1 0 30%; padding: 8px; font-size: 11px; }.event-row { grid-template-columns: 1fr; gap: 14px; }.event-date br { display: none; }.event-date small { margin-left: 12px; }.homelab-layout { grid-template-columns: 1fr; }.layer-detail { min-height: 200px; }.rule-strip { grid-template-columns: 1fr; gap: 0; }.rule-strip p { margin: 8px 0; }.rule-strip b { display: inline; margin-right: 12px; } #flock { height: 300px; }.field-section h2 { font-size: 2.25rem; } }
+
+/* Featured work, experience and contact links */
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 10px 16px; background: #c9a96e; color: #171711; transform: translateY(-150%); }
+.skip-link:focus { transform: translateY(0); }
+.recruiter-links, .card-links, .contact-profiles { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.recruiter-links { margin-top: 24px; }
+.recruiter-links a { color: #e9e7e1; border-bottom: 1px solid #c9a96e; padding: 6px 0; }
+.recruiter-section { scroll-margin-top: 5rem; }
+.featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.featured-card { overflow-wrap: anywhere; display: flex; flex-direction: column; min-width: 0; padding: 28px; background: #161618; border: 1px solid #373634; border-radius: 12px; }
+.featured-card .eyebrow { margin-bottom: 14px; }
+.featured-card > p:not(.eyebrow, .project-stack) { color: #c1bfb9; margin: 0 0 20px; }
+.featured-card .project-stack { margin: auto 0 20px; color: #c9a96e; font-size: 13px; }
+.featured-card a { color: #e9e7e1; text-decoration: underline; text-decoration-color: #c9a96e; text-underline-offset: 5px; }
+.featured-card a span { color: #c9a96e; }
+.experience-row { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 28px; padding: 26px 0; border-top: 1px solid #373634; }
+.experience-row h3 { font-size: 1.35rem; }
+.experience-row p { color: #c1bfb9; margin: 0; }
+.experience-row .experience-date { color: #c9a96e; font: 12px/1.8 Consolas, monospace; letter-spacing: .06em; }
+.experience-row .experience-company { color: #e9e7e1; margin-bottom: 10px; }
+.education-note { border-top: 1px solid #373634; padding-top: 24px; color: #c1bfb9; }
+.contact-profiles { margin-top: 22px; }
+.contact-note .contact-profiles a { color: #171711; }
+.recruiter-links a:focus-visible, .featured-card a:focus-visible, .contact-note a:focus-visible, .skip-link:focus-visible { outline: 2px solid #c9a96e; outline-offset: 4px; }
+.contact-note a:focus-visible { outline-color: #171711; }
+@media (max-width: 850px) { .featured-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .experience-row { grid-template-columns: 1fr; gap: 8px; } .featured-card { padding: 22px; } }

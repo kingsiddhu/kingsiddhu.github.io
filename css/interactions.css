@@ -34,7 +34,7 @@
   .creative-grid a:hover .creative-symbol { transform: translateY(-4px) rotate(8deg); }
 }
 
-:is(#navbar h1, #navbar .nav-toggle, .field-links a, .lab-controls button,
+:is(#navbar .nav-brand, #navbar .nav-toggle, .field-links a, .lab-controls button,
     .lab-map button, .event-row, .creative-grid a, .contact-note a, #footer a):focus-visible {
   outline: 2px solid #c9a96e;
   outline-offset: 5px;
