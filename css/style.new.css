@@ -583,7 +583,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .wrapper > section {
   min-width: 0;
   margin: 0;
-  padding: clamp(3rem, 6vw, 5rem) 54px;
+  padding: clamp(3rem, 6vw, 5rem) 72px;
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
@@ -599,7 +599,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
   margin: 0 auto;
   padding: clamp(3rem, 6vw, 5rem) 18px;
 }
-@media (max-width: 700px) {
+@media (max-width: 1000px) {
   .wrapper > section { padding-inline: 27px; }
 }
 
