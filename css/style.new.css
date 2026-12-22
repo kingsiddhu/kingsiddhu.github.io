@@ -570,17 +570,38 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
  .col2, .col3 { width: calc(50% - 1rem); }
 }
 
-/* Keep section rhythm independent of the carousel's global margin reset. */
-:root { --section-gap: clamp(1.5rem, 4vw, 3rem); }
+/* Full-width section bands with comfortable horizontal padding. */
 .wrapper {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--section-gap);
-  padding-block: var(--section-gap);
+  gap: 0;
+  padding: 0;
   position: relative;
   z-index: 0;
 }
-.wrapper > section { margin: 0 16px; min-width: 0; }
+.wrapper > section {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(3rem, 6vw, 5rem) 54px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.wrapper > #prof,
+.wrapper > #experience,
+.wrapper > #homelab {
+  background-color: #101012;
+}
+.wrapper > .carousel-wrapper {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) 18px;
+}
+@media (max-width: 700px) {
+  .wrapper > section { padding-inline: 27px; }
+}
 
 /* Local footer layers stay below the sticky navigation. */
 footer {
